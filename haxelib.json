@@ -11,8 +11,8 @@
 		"haxeflixel"
 	],
 	"description": "A Haxe/OpenFL library for @:native video playback using libVLC.",
-	"version": "2.3.2",
-	"releasenote": "Optimization, Gen GC fixes and adjustments to the audio implementation.",
+	"version": "2.3.3",
+	"releasenote": "BGFX Support, Use AudioSource on miniaudio's side and deprecate onFormatSetup.",
 	"contributors": [
 		"MAJigsaw77"
 	],
