@@ -190,6 +190,9 @@ class Video extends Bitmap
 	private var videoOutput:Null<VideoOutput>;
 
 	@:noCompletion
+	private var videoFramePending:Bool = false;
+
+	@:noCompletion
 	private var audioOutput:Null<AudioOutput>;
 
 	#if lime_openal
@@ -740,8 +743,28 @@ class Video extends Bitmap
 		return __bitmapData;
 	}
 
+	@:access(hxvlc.impl.output.VideoOutput)
 	@:noCompletion
-	private override function __enterFrame(_):Void {}
+	private override function __enterFrame(_):Void
+	{
+		if (videoOutput != null && videoFramePending)
+		{
+			videoOutput.mutex.acquire();
+
+			if (bitmapData != null && bitmapData.__texture != null && videoOutput.pixels != null)
+			{
+				final videoTexture:Texture = cast(bitmapData.__texture, Texture);
+
+				videoTexture.uploadFromTypedArray(UInt8Array.fromBytes(Bytes.ofData(videoOutput.pixels)));
+
+				__setRenderDirty();
+			}
+
+			videoFramePending = false;
+
+			videoOutput.mutex.release();
+		}
+	}
 
 	@:noCompletion
 	private function loadInternal(location:Location, ?options:Array<String>):Bool
@@ -807,7 +830,7 @@ class Video extends Bitmap
 		// we aint losing nothing ¯\(ツ)/¯
 		videoOutput = new VideoOutput(mediaPlayer, "RV32", 4);
 		videoOutput.onFormatSetup = (width:Int, height:Int) -> MainLoop.runInMainThread(() -> videoOutput_onSetup(width, height));
-		videoOutput.onDisplay = (pixels:BytesData) -> MainLoop.runInMainThread(() -> videoOutput_onDisplay(pixels));
+		videoOutput.onDisplay = (_) -> videoFramePending = true;
 	}
 
 	@:noCompletion
@@ -834,17 +857,6 @@ class Video extends Bitmap
 		onFormatSetup.dispatch();
 
 		onVideoFormatSetup.dispatch();
-	}
-
-	@:noCompletion
-	private function videoOutput_onDisplay(pixels:BytesData):Void
-	{
-		if (bitmapData == null || bitmapData.__texture == null)
-			return;
-
-		cast(bitmapData.__texture, Texture).uploadFromTypedArray(UInt8Array.fromBytes(Bytes.ofData(pixels)));
-
-		__setRenderDirty();
 	}
 
 	@:noCompletion
