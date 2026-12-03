@@ -53,7 +53,6 @@ import lime.media.miniaudio.MAAudioRingBufferConfig;
 #end
 @:access(openfl.display3D.textures.TextureBase)
 @:access(openfl.display.BitmapData)
-@:haxe.warning("-WDeprecated")
 class Video extends Bitmap
 {
 	/** The media resource locator (MRL). */
@@ -166,7 +165,7 @@ class Video extends Bitmap
 
 	/** Event triggered when the media format setup is initialized. */
 	@:deprecated('onFormatSetup is deprecated, use onVideoFormatSetup instead')
-	public var onFormatSetup(default, null):Event<Void->Void> = new Event<Void->Void>();
+	public var onFormatSetup(get, never):Event<Void->Void>;
 
 	/** Event triggered when the video format setup is initialized. */
 	public var onVideoFormatSetup(default, null):Event<Void->Void> = new Event<Void->Void>();
@@ -736,6 +735,12 @@ class Video extends Bitmap
 	}
 
 	@:noCompletion
+	private function get_onFormatSetup():Event<Void->Void>
+	{
+		return onVideoFormatSetup;
+	}
+
+	@:noCompletion
 	private override function set_bitmapData(value:BitmapData):BitmapData
 	{
 		__bitmapData = value;
@@ -853,8 +858,6 @@ class Video extends Bitmap
 		bitmapData.__textureContext = bitmapData.__texture.__textureContext;
 		bitmapData.__resize(width, height);
 		bitmapData.__isValid = true;
-
-		onFormatSetup.dispatch();
 
 		onVideoFormatSetup.dispatch();
 	}
