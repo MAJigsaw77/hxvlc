@@ -268,11 +268,13 @@ private class VideoOutputCallbacks
 					}
 
 					LibVLC.media_tracks_release(tracks, count);
+					LibVLC.media_release(currentMediaItem);
 
 					return true;
 				}
 
 				LibVLC.media_tracks_release(tracks, count);
+				LibVLC.media_release(currentMediaItem);
 			}
 		}
 
