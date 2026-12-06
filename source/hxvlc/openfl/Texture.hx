@@ -79,34 +79,7 @@ class Texture extends TextureBase
 	{
 		if (super.__setSamplerState(state))
 		{
-			#if (openfl_funkin && (lime_opengl || lime_opengles))
-			if (__context.__maxTextureMaxAnisotropy != 0)
-			{
-				var aniso:Int = -1;
-
-				if (state != null && state.filter != null)
-				{
-					switch (state.filter)
-					{
-						case ANISOTROPIC2X:
-							aniso = 2;
-						case ANISOTROPIC4X:
-							aniso = 4;
-						case ANISOTROPIC8X:
-							aniso = 8;
-						case ANISOTROPIC16X:
-							aniso = 16;
-						default:
-							aniso = 1;
-					}
-				}
-
-				if (aniso > __context.__maxTextureMaxAnisotropy)
-					aniso = __context.__maxTextureMaxAnisotropy;
-
-				__context.gl.texParameterf(__context.gl.TEXTURE_2D, __context.__textureMaxAnisotropy, aniso);
-			}
-			#elseif (openfl_funkin && lime_bgfx)
+			#if (openfl_funkin && lime_bgfx)
 			if (state != null && state.filter != null)
 			{
 				switch (state.filter)
