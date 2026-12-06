@@ -193,6 +193,9 @@ class Video extends Bitmap
 	private var videoFramePending:Bool = false;
 
 	@:noCompletion
+	private var pausedFrameUploaded:Bool = false;
+
+	@:noCompletion
 	private var audioOutput:Null<AudioOutput>;
 
 	#if lime_openal
@@ -228,7 +231,7 @@ class Video extends Bitmap
 
 	/**
 	 * Initializes a Video object.
-	 * 
+	 *
 	 * @param instance (Optional) The instance of LibVLC to be used for this Video object.
 	 * @param smoothing Whether or not the object is smoothed when scaled.
 	 */
@@ -279,7 +282,7 @@ class Video extends Bitmap
 
 	/**
 	 * Loads a media from the specified location.
-	 * 
+	 *
 	 * @param location The location of the media file or stream.
 	 * @param options Additional options to configure the media.
 	 * @return `true` if the media was loaded successfully, `false` otherwise.
@@ -340,7 +343,7 @@ class Video extends Bitmap
 	 * can begin playback more quickly later.
 	 *
 	 * The media is automatically paused once initialization is complete.
-	 * 
+	 *
 	 * @param location The location of the media file or stream.
 	 * @param options Additional options to configure the media.
 	 * @return `true` if the media was loaded successfully, `false` otherwise.
@@ -359,7 +362,7 @@ class Video extends Bitmap
 
 	/**
 	 * Loads a media subitem from the current media's subitems list at the specified index.
-	 * 
+	 *
 	 * @param index The index of the subitem to load.
 	 * @param options Additional options to configure the loaded subitem.
 	 * @return `true` if the subitem was loaded successfully, `false` otherwise.
@@ -371,7 +374,7 @@ class Video extends Bitmap
 
 	/**
 	 * Parses the current media item with the specified options.
-	 * 
+	 *
 	 * @param parse_flag The parsing option.
 	 * @param timeout The timeout in milliseconds.
 	 * @return `true` if parsing succeeded, `false` otherwise.
@@ -389,7 +392,7 @@ class Video extends Bitmap
 
 	/**
 	 * Adds a slave to the current media player.
-	 * 
+	 *
 	 * @param type The slave type.
 	 * @param location location of the slave.
 	 * @param select `true` if this slave should be selected when it's loaded.
@@ -433,7 +436,7 @@ class Video extends Bitmap
 
 	/**
 	 * Gets the description of available audio tracks of the current media player.
-	 * 
+	 *
 	 * @return The list containing descriptions of available audio tracks.
 	 */
 	public function getVideoDescription():Array<TrackDescription>
@@ -443,7 +446,7 @@ class Video extends Bitmap
 
 	/**
 	 * Gets the description of available audio tracks of the current media player.
-	 * 
+	 *
 	 * @return The list containing descriptions of available audio tracks.
 	 */
 	public function getAudioDescription():Array<TrackDescription>
@@ -453,7 +456,7 @@ class Video extends Bitmap
 
 	/**
 	 * Gets the description of available available video subtitles of the current media player.
-	 * 
+	 *
 	 * @return The list containing descriptions of available available video subtitles.
 	 */
 	public function getSpuDescription():Array<TrackDescription>
@@ -463,7 +466,7 @@ class Video extends Bitmap
 
 	/**
 	 * Starts playback.
-	 * 
+	 *
 	 * @return `true` if playback started successfully, `false` otherwise.
 	 */
 	public function play():Bool
@@ -497,7 +500,7 @@ class Video extends Bitmap
 
 	/**
 	 * Retrieves metadata for the current media item.
-	 * 
+	 *
 	 * @param e_meta The metadata type.
 	 * @return The metadata value as a string, or `null` if not available.
 	 */
@@ -508,7 +511,7 @@ class Video extends Bitmap
 
 	/**
 	 * Sets metadata for the current media item.
-	 * 
+	 *
 	 * @param e_meta The metadata type.
 	 * @param value The metadata value.
 	 */
@@ -519,7 +522,7 @@ class Video extends Bitmap
 
 	/**
 	 * Saves the metadata of the current media item.
-	 * 
+	 *
 	 * @return `true` if the metadata was saved successfully, `false` otherwise.
 	 */
 	public function saveMeta():Bool
@@ -614,6 +617,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function set_time(value:Int64):Int64
 	{
+		pausedFrameUploaded = false;
+
 		return mediaPlayer.time = value;
 	}
 
@@ -626,6 +631,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function set_position(value:Single):Single
 	{
+		pausedFrameUploaded = false;
+
 		return mediaPlayer.position = value;
 	}
 
@@ -749,13 +756,17 @@ class Video extends Bitmap
 	{
 		if (videoOutput != null && videoFramePending)
 		{
+			final paused:Bool = !mediaPlayer.isPlaying;
+
 			videoOutput.mutex.acquire();
 
-			if (bitmapData != null && bitmapData.__texture != null && videoOutput.pixels != null)
+			if (bitmapData != null && bitmapData.__texture != null && videoOutput.pixels != null && !(paused && pausedFrameUploaded))
 			{
 				final videoTexture:Texture = cast(bitmapData.__texture, Texture);
 
 				videoTexture.uploadFromTypedArray(UInt8Array.fromBytes(Bytes.ofData(videoOutput.pixels)));
+
+				pausedFrameUploaded = paused;
 
 				__setRenderDirty();
 			}
@@ -853,6 +864,8 @@ class Video extends Bitmap
 		bitmapData.__textureContext = bitmapData.__texture.__textureContext;
 		bitmapData.__resize(width, height);
 		bitmapData.__isValid = true;
+
+		pausedFrameUploaded = false;
 
 		onFormatSetup.dispatch();
 

@@ -52,9 +52,9 @@ class VideoOutput
 
 	/**
 	 * Creates a new VideoOutput instance for rendering video frames.
-	 * 
+	 *
 	 * NOTE: In order to force the output size, you need to set both `outputWidth` and `outputHeight`, otherwise itll be ignored.
-	 * 
+	 *
 	 * @param mediaPlayer The media player to attach LibVLC video callbacks to.
 	 * @param width (Optional) Pixel width to force the LibVLC output to.
 	 * @param height (Optional) Pixel height to force the LibVLC output to.
