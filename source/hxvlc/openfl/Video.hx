@@ -189,9 +189,6 @@ class Video extends Bitmap
 	private var videoOutput:Null<VideoOutput>;
 
 	@:noCompletion
-	private var videoFramePending:Bool = false;
-
-	@:noCompletion
 	private var audioOutput:Null<AudioOutput>;
 
 	#if lime_openal
@@ -613,6 +610,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function set_time(value:Int64):Int64
 	{
+		videoOutput?.invalidate();
+
 		return mediaPlayer.time = value;
 	}
 
@@ -625,6 +624,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function set_position(value:Single):Single
 	{
+		videoOutput?.invalidate();
+
 		return mediaPlayer.position = value;
 	}
 
@@ -752,7 +753,7 @@ class Video extends Bitmap
 	@:noCompletion
 	private override function __enterFrame(_):Void
 	{
-		if (videoOutput != null && videoFramePending)
+		if (videoOutput != null && videoOutput.framePending.exchange(false))
 		{
 			videoOutput.mutex.acquire();
 
@@ -764,8 +765,6 @@ class Video extends Bitmap
 
 				__setRenderDirty();
 			}
-
-			videoFramePending = false;
 
 			videoOutput.mutex.release();
 		}
@@ -835,7 +834,6 @@ class Video extends Bitmap
 		// we aint losing nothing ¯\(ツ)/¯
 		videoOutput = new VideoOutput(mediaPlayer, "RV32", 4);
 		videoOutput.onFormatSetup = (width:Int, height:Int) -> MainLoop.runInMainThread(() -> videoOutput_onSetup(width, height));
-		videoOutput.onDisplay = (_) -> videoFramePending = true;
 	}
 
 	@:noCompletion

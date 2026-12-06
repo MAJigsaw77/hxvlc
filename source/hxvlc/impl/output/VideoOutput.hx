@@ -8,6 +8,7 @@ import cpp.Stdlib;
 import cpp.UInt32;
 import cpp.VoidStarConstStar;
 
+import haxe.atomic.AtomicBool;
 import haxe.io.BytesData;
 
 import hxvlc.impl.externs.LibVLC;
@@ -50,6 +51,12 @@ class VideoOutput
 	@:noCompletion
 	private var nativeMediaPlayer:RawPointer<LibVLC_Media_Player_T>;
 
+	@:noCompletion
+	private var frameAllowed:AtomicBool;
+
+	@:noCompletion
+	private var framePending:AtomicBool;
+
 	/**
 	 * Creates a new VideoOutput instance for rendering video frames.
 	 * 
@@ -72,6 +79,8 @@ class VideoOutput
 		this.chroma = chroma;
 		this.bytesPerPixel = bytesPerPixel;
 		this.nativeMediaPlayer = mediaPlayer.nativeMediaPlayer;
+		this.frameAllowed = new AtomicBool(true);
+		this.framePending = new AtomicBool(false);
 
 		LibVLC.video_set_callbacks(nativeMediaPlayer, Function.fromStaticFunction(VideoOutputCallbacks.videoLock),
 			Function.fromStaticFunction(VideoOutputCallbacks.videoUnlock), Function.fromStaticFunction(VideoOutputCallbacks.videoDisplay),
@@ -79,6 +88,12 @@ class VideoOutput
 
 		@:nullSafety(Off)
 		LibVLC.video_set_format_callbacks(nativeMediaPlayer, Function.fromStaticFunction(VideoOutputCallbacks.videoFormatSetup), null);
+	}
+
+	/** Lets exactly one frame through while the player is not playing. */
+	public function invalidate():Void
+	{
+		frameAllowed.store(true);
 	}
 }
 
@@ -137,19 +152,27 @@ private class VideoOutputCallbacks
 	{
 		final videoOutput:VideoOutput = untyped __cpp__('reinterpret_cast<VideoOutput_obj *>({0})', opaque);
 
-		if (videoOutput != null && videoOutput.onDisplay != null)
+		if (videoOutput != null)
 		{
-			untyped __cpp__('int stackBase');
+			if (LibVLC.media_player_is_playing(videoOutput.nativeMediaPlayer) == 0 && !videoOutput.frameAllowed.exchange(false))
+				return;
 
-			untyped __cpp__('hx::SetTopOfStack(&stackBase, true)');
+			videoOutput.framePending.store(true);
 
-			videoOutput.mutex.acquire();
+			if (videoOutput.onDisplay != null)
+			{
+				untyped __cpp__('int stackBase');
 
-			videoOutput.onDisplay(videoOutput.pixels);
+				untyped __cpp__('hx::SetTopOfStack(&stackBase, true)');
 
-			videoOutput.mutex.release();
+				videoOutput.mutex.acquire();
 
-			untyped __cpp__('hx::SetTopOfStack((int *)0, true)');
+				videoOutput.onDisplay(videoOutput.pixels);
+
+				videoOutput.mutex.release();
+
+				untyped __cpp__('hx::SetTopOfStack((int *)0, true)');
+			}
 		}
 	}
 
@@ -175,6 +198,8 @@ private class VideoOutputCallbacks
 			Stdlib.nativeMemcpy(untyped chroma, untyped cpp.CastCharStar.fromString(videoOutput.chroma), videoOutput.chroma.length);
 
 			videoOutput.mutex.acquire();
+
+			videoOutput.frameAllowed.store(true);
 
 			if ((videoOutput.outputWidth != null && videoOutput.outputWidth > 0)
 				&& (videoOutput.outputHeight != null && videoOutput.outputHeight > 0))
