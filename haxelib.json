@@ -11,8 +11,8 @@
 		"haxeflixel"
 	],
 	"description": "A Haxe/OpenFL library for @:native video playback using libVLC.",
-	"version": "2.3.4",
-	"releasenote": "Fix deprecated onFormatSetup no longer working properly.",
+	"version": "2.3.5",
+	"releasenote": "Dont render and the video when its paused and fix a memory leak.",
 	"contributors": [
 		"MAJigsaw77"
 	],
