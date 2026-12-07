@@ -154,25 +154,25 @@ private class VideoOutputCallbacks
 
 		if (videoOutput != null)
 		{
-			if (LibVLC.media_player_is_playing(videoOutput.nativeMediaPlayer) == 0 && !videoOutput.frameAllowed.exchange(false))
-				return;
+			untyped __cpp__('int stackBase');
 
-			videoOutput.framePending.store(true);
+			untyped __cpp__('hx::SetTopOfStack(&stackBase, true)');
 
-			if (videoOutput.onDisplay != null)
+			if (LibVLC.media_player_is_playing(videoOutput.nativeMediaPlayer) != 0 || videoOutput.frameAllowed.exchange(false))
 			{
-				untyped __cpp__('int stackBase');
+				videoOutput.framePending.store(true);
 
-				untyped __cpp__('hx::SetTopOfStack(&stackBase, true)');
+				if (videoOutput.onDisplay != null)
+				{
+					videoOutput.mutex.acquire();
 
-				videoOutput.mutex.acquire();
+					videoOutput.onDisplay(videoOutput.pixels);
 
-				videoOutput.onDisplay(videoOutput.pixels);
-
-				videoOutput.mutex.release();
-
-				untyped __cpp__('hx::SetTopOfStack((int *)0, true)');
+					videoOutput.mutex.release();
+				}
 			}
+
+			untyped __cpp__('hx::SetTopOfStack((int *)0, true)');
 		}
 	}
 
