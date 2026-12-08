@@ -1,5 +1,6 @@
 package hxvlc.impl;
 
+#if cpp
 import cpp.Struct;
 
 import hxvlc.impl.externs.LibVLC;
@@ -133,3 +134,4 @@ class Stats
 		return stats;
 	}
 }
+#end

@@ -1,5 +1,6 @@
 package hxvlc.impl.events;
 
+#if cpp
 import cpp.Function;
 import cpp.Int64;
 import cpp.RawConstPointer;
@@ -192,3 +193,4 @@ private class MediaPlayerEventsCallbacks
 		}
 	}
 }
+#end

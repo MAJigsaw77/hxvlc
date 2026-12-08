@@ -1,5 +1,6 @@
 package hxvlc.impl.output;
 
+#if cpp
 import cpp.CastCharStar;
 import cpp.Function;
 import cpp.NativeArray;
@@ -306,3 +307,4 @@ private class VideoOutputCallbacks
 		return false;
 	}
 }
+#end

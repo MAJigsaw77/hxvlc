@@ -27,7 +27,7 @@ class FlxVideo extends FlxInternalVideo
 	public var resizeMode(default, set):FlxAxes = FlxAxes.XY;
 
 	@:inheritDoc(hxvlc.openfl.Video.new)
-	public function new(?instance:hxvlc.impl.Instance, smoothing:Bool = true):Void
+	public function new(?instance:#if cpp hxvlc.impl.Instance #else Dynamic #end, smoothing:Bool = true):Void
 	{
 		super(instance, smoothing);
 

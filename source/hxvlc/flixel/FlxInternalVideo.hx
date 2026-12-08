@@ -3,8 +3,6 @@ package hxvlc.flixel;
 #if flixel
 import flixel.FlxG;
 
-import haxe.io.Bytes;
-
 using StringTools;
 
 /** A wrapper class for displaying video files in HaxeFlixel using the `Video` class. */
@@ -15,6 +13,13 @@ class FlxInternalVideo extends hxvlc.openfl.Video
 
 	@:noCompletion
 	private var resumeOnFocus:Bool = false;
+
+	@:inheritDoc(hxvlc.openfl.Video.new)
+	
+	public function new(?instance:#if cpp hxvlc.impl.Instance #else Dynamic #end, smoothing:Bool = true):Void
+	{
+		super(instance, smoothing);
+	}
 
 	@:inheritDoc(hxvlc.openfl.Video.load)
 	public override function load(location:hxvlc.openfl.Location, ?options:Array<String>):Bool

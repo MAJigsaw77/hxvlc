@@ -1,5 +1,6 @@
 package hxvlc.util;
 
+#if cpp
 import hxvlc.impl.Instance;
 import hxvlc.impl.externs.LibVLC;
 
@@ -111,3 +112,4 @@ class Handle
 		sharedInstance = null;
 	}
 }
+#end

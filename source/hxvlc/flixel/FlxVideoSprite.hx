@@ -44,13 +44,13 @@ class FlxVideoSprite extends FlxSprite
 	 * @param x The initial X position of the sprite.
 	 * @param y The initial Y position of the sprite.
 	 */
-	public function new(?instance:hxvlc.impl.Instance, ?x:Float = 0, ?y:Float = 0):Void
+	public function new(?instance:#if cpp hxvlc.impl.Instance #else Dynamic #end, ?x:Float = 0, ?y:Float = 0):Void
 	{
 		super(x, y);
 
 		makeGraphic(1, 1, FlxColor.TRANSPARENT);
 
-		bitmap = new FlxInternalVideo(instance, antialiasing);
+		bitmap = new FlxInternalVideo(#if cpp instance, #end antialiasing);
 		bitmap.onVideoFormatSetup.add(function():Void
 		{
 			final videoBitmapData:Null<BitmapData> = bitmap?.bitmapData;
