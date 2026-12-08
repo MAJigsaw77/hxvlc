@@ -1,6 +1,6 @@
 package hxvlc.openfl;
 
-#if openfl
+#if (openfl && cpp)
 import lime.utils.UInt8Array;
 
 import openfl.display3D.Context3D;

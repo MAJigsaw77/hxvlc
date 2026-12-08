@@ -1,5 +1,6 @@
 package hxvlc.impl;
 
+#if cpp
 import cpp.CastCharStar;
 import cpp.Function;
 import cpp.Int64;
@@ -342,3 +343,4 @@ private class MediaCallbacks
 		}
 	}
 }
+#end

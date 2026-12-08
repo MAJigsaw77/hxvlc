@@ -1,5 +1,6 @@
 package hxvlc.impl;
 
+#if cpp
 import cpp.Function;
 import cpp.vm.Gc;
 
@@ -45,3 +46,4 @@ class Finalizeable
 	}
 	#end
 }
+#end

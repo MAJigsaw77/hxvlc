@@ -1,5 +1,6 @@
 package hxvlc.impl;
 
+#if cpp
 import cpp.NativeArray;
 import cpp.RawConstPointer;
 import cpp.RawPointer;
@@ -84,3 +85,4 @@ class Input
 		return 0;
 	}
 }
+#end

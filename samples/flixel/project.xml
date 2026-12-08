@@ -30,9 +30,7 @@
 
 	<haxelib name="flixel" />
 
-	<section if="cpp">
-		<haxelib name="hxvlc" if="desktop || mobile" />
-	</section>
+	<haxelib name="hxvlc" unless="hl || neko"/>
 
 	<haxelib name="hxcpp-debug-server" if="debug" unless="mobile" optional="true" />
 
@@ -41,8 +39,8 @@
 	<haxedef name="FLX_NO_TOUCH" if="desktop" />
 	<haxedef name="FLX_NO_DEBUG" unless="debug" />
 
-	<haxedef name="HXVLC_SHOW_LOG_TYPE" />
-	<haxedef name="HXVLC_LOGGING" />
+	<haxedef name="HXVLC_SHOW_LOG_TYPE" if="cpp" />
+	<haxedef name="HXVLC_LOGGING" if="cpp" />
 
 	<!--Undefinitions-->
 

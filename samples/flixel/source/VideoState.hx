@@ -8,12 +8,16 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 
 import hxvlc.flixel.FlxVideoSprite;
+#if cpp
 import hxvlc.impl.Instance;
+#end
 
 class VideoState extends FlxState
 {
 	var video:FlxVideoSprite;
+	#if cpp
 	var versionInfo:FlxText;
+	#end
 
 	override function create():Void
 	{
@@ -41,9 +45,10 @@ class VideoState extends FlxState
 				video.screenCenter();
 			}
 		});
-		video.precache('assets/video.mp4');
+		video.precache('assets/demo.mp4');
 		add(video);
 
+		#if cpp
 		versionInfo = new FlxText(10, FlxG.height - 10, 0, 'Version: ${Instance.version} | Changeset: ${Instance.changeset}', 17);
 		versionInfo.setBorderStyle(OUTLINE, FlxColor.BLACK, 2);
 		versionInfo.font = FlxAssets.FONT_DEBUGGER;
@@ -52,6 +57,7 @@ class VideoState extends FlxState
 		versionInfo.antialiasing = true;
 		versionInfo.y -= versionInfo.height;
 		add(versionInfo);
+		#end
 
 		super.create();
 

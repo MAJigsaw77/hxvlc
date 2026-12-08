@@ -1,5 +1,6 @@
 package hxvlc.impl;
 
+#if cpp
 import cpp.CastCharStar;
 import cpp.ConstCharStar;
 import cpp.Function;
@@ -283,3 +284,4 @@ private class InstanceCallbacks
 		};
 	}
 }
+#end
