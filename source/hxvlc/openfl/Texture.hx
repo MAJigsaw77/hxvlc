@@ -2,6 +2,7 @@ package hxvlc.openfl;
 
 #if (openfl && (cpp || html5))
 import lime.utils.UInt8Array;
+
 #if html5
 import js.html.VideoElement;
 #end
@@ -11,6 +12,7 @@ import openfl.display3D.textures.TextureBase;
 
 /** This class is a texture that extends TextureBase for efficient video frame rendering. */
 @:access(openfl.display3D.Context3D)
+@:nullSafety(Off)
 class Texture extends TextureBase
 {
 	@:noCompletion
@@ -40,12 +42,9 @@ class Texture extends TextureBase
 		#if (lime_opengl || lime_opengles || lime_webgl)
 		__context.__bindGLTexture2D(__textureID);
 
-		@:nullSafety(Off)
-		{
-			__context.gl.texImage2D(__textureTarget, 0, __internalFormat, __width, __height, 0, __format, __context.gl.UNSIGNED_BYTE, new UInt8Array(__frameSize));
+		__context.gl.texImage2D(__textureTarget, 0, __internalFormat, __width, __height, 0, __format, __context.gl.UNSIGNED_BYTE, new UInt8Array(__frameSize));
 
-			__context.__bindGLTexture2D(null);
-		}
+		__context.__bindGLTexture2D(null);
 
 		#if openfl_funkin
 		__getFramebuffer(false, 0, 0);
@@ -73,13 +72,14 @@ class Texture extends TextureBase
 
 		__context.gl.texSubImage2D(__textureTarget, 0, 0, 0, __width, __height, __format, __context.gl.UNSIGNED_BYTE, data);
 
-		@:nullSafety(Off)
 		__context.__bindGLTexture2D(null);
 		#elseif lime_bgfx
 		__context.bgfx.updateTexture2D(__textureID, 0, 0, 0, 0, __width, __height, __context.bgfx.copy(data));
 		#end
 	}
-	#elseif html5
+	#end
+
+	#if html5
 	/**
 	 * Updates the texture content with new data from a HTML5 video element texture.
 	 * 
@@ -94,7 +94,6 @@ class Texture extends TextureBase
 
 		js.Syntax.code("{0}.texSubImage2D({1}, 0, 0, 0, {2}, {3}, {4})", __context.gl, __textureTarget, __format, __context.gl.UNSIGNED_BYTE, video);
 
-		@:nullSafety(Off)
 		__context.__bindGLTexture2D(null);
 	}
 	#end

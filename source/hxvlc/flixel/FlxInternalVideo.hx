@@ -15,7 +15,6 @@ class FlxInternalVideo extends hxvlc.openfl.Video
 	private var resumeOnFocus:Bool = false;
 
 	@:inheritDoc(hxvlc.openfl.Video.new)
-	
 	public function new(?instance:#if cpp hxvlc.impl.Instance #else Dynamic #end, smoothing:Bool = true):Void
 	{
 		super(instance, smoothing);
