@@ -723,9 +723,9 @@ class HTML5Video
 	}
 
 	@:noCompletion
-	private static function int64ToFloat(value:Int64):Float
+	private static function int64ToFloat(value:Dynamic):Float
 	{
-		return Std.parseFloat(Int64.toStr(value));
+		return js.Syntax.typeof(value) == 'number' ? value : Std.parseFloat(Int64.toStr(value));
 	}
 
 	@:noCompletion
