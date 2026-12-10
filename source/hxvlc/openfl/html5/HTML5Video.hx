@@ -11,6 +11,7 @@ import hxvlc.openfl.Video;
 
 import js.Browser;
 import js.html.VideoElement;
+import js.html.XMLHttpRequest;
 
 import openfl.Lib;
 import openfl.display.BitmapData;
@@ -91,23 +92,38 @@ class HTML5Video
 		{
 			final location:String = cast(location, String);
 
-			if (!isDirectSource(location) && Assets.exists(location))
+			if (!isDirectSource(location))
 			{
-				final assetPath:Null<String> = Assets.getPath(location);
-
-				if (assetPath != null && assetPath.length > 0)
-					return loadInternal(assetPath, options);
-
-				try
+				if (sourceExists(location))
+					return loadInternal(location, options);
+				else if (Assets.exists(location))
 				{
-					final assetBytes:Bytes = Assets.getBytes(location);
+					final assetPath:Null<String> = Assets.getPath(location);
 
-					if (assetBytes != null)
-						return loadBytes(assetBytes, mimeType(Path.extension(location)));
+					if (assetPath != null)
+					{
+						if (sourceExists(assetPath))
+							return loadInternal(assetPath, options);
+						else
+						{
+							try
+							{
+								final assetBytes:Bytes = Assets.getBytes(location);
+
+								if (assetBytes != null)
+									return loadBytes(assetBytes, mimeType(Path.extension(location)));
+							}
+							catch (e:Dynamic)
+								return false;
+						}
+					}
+
+					return false;
 				}
-				catch (e:Dynamic) {}
-
-				return false;
+				else
+				{
+					return false;
+				}
 			}
 		}
 
@@ -541,7 +557,9 @@ class HTML5Video
 		if (videoElement == null || videoElement.readyState < 2 || videoElement.videoWidth <= 0 || videoElement.videoHeight <= 0)
 			return;
 
-		if (video.bitmapData == null || video.bitmapData.width != videoElement.videoWidth || video.bitmapData.height != videoElement.videoHeight)
+		if (video.bitmapData == null
+			|| video.bitmapData.width != videoElement.videoWidth
+			|| video.bitmapData.height != videoElement.videoHeight)
 			setupFrameBuffer(videoElement.videoWidth, videoElement.videoHeight);
 
 		if (video.bitmapData == null || video.bitmapData.__texture == null)
@@ -705,9 +723,36 @@ class HTML5Video
 	}
 
 	@:noCompletion
-	private static inline function int64ToFloat(value:Int64):Float
+	private static function int64ToFloat(value:Int64):Float
 	{
 		return Std.parseFloat(Int64.toStr(value));
+	}
+
+	@:noCompletion
+	private static function sourceExists(url:String):Bool
+	{
+		if (url == null || url.length == 0)
+			return false;
+
+		try
+		{
+			final xhr:XMLHttpRequest = new XMLHttpRequest();
+
+			xhr.open('HEAD', url, false);
+
+			xhr.send();
+
+			if (xhr.status == 405 || xhr.status == 501)
+				return true;
+
+			final contentType:String = xhr.getResponseHeader('Content-Type') ?? '';
+
+			if (xhr.status >= 200 && xhr.status < 400 && !contentType.startsWith('text/html'))
+				return true;
+		}
+		catch (e:Dynamic) {}
+
+		return false;
 	}
 
 	@:noCompletion
