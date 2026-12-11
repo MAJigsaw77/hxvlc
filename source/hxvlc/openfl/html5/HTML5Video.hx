@@ -53,6 +53,21 @@ class HTML5Video
 	@:noCompletion
 	private var framePending:Bool = false;
 
+	@:noCompletion
+	private var inputRepeat:Int = 0;
+
+	@:noCompletion
+	private var inputRepeatRemaining:Int = 0;
+
+	@:noCompletion
+	private var startTime:Float = 0;
+
+	@:noCompletion
+	private var stopTime:Float = -1;
+
+	@:noCompletion
+	private var stopTimeReached:Bool = false;
+
 	public function new(video:Video, ?instance:Dynamic):Void
 	{
 		this.video = video;
@@ -111,7 +126,7 @@ class HTML5Video
 								final assetBytes:Bytes = Assets.getBytes(location);
 
 								if (assetBytes != null)
-									return loadBytes(assetBytes, mimeType(Path.extension(location)));
+									return loadBytes(assetBytes, mimeType(Path.extension(location)), options);
 							}
 							catch (e:Dynamic)
 								return false;
@@ -172,10 +187,21 @@ class HTML5Video
 		if (videoElement == null || source == null)
 			return false;
 
+		if (stoppedEventSent || videoElement.ended)
+			inputRepeatRemaining = inputRepeat;
+
 		stoppedByUser = false;
 		endEventSent = false;
 		errorEventSent = false;
 
+		requestPlayback();
+
+		return true;
+	}
+
+	@:noCompletion
+	private function requestPlayback():Void
+	{
 		final promise:Dynamic = js.Syntax.code('{0}.play()', videoElement);
 
 		if (promise != null)
@@ -188,8 +214,6 @@ class HTML5Video
 				}
 			});
 		}
-
-		return true;
 	}
 
 	public function stop():Void
@@ -440,6 +464,78 @@ class HTML5Video
 	}
 
 	@:noCompletion
+	private function parseOptions(options:Array<String>):Void
+	{
+		inputRepeat = 0;
+		inputRepeatRemaining = 0;
+		startTime = 0;
+		stopTime = -1;
+		stopTimeReached = false;
+		videoElement.muted = false;
+
+		if (options == null)
+			return;
+
+		for (rawOption in options)
+		{
+			if (rawOption == null)
+				continue;
+
+			var option:String = rawOption.trim();
+
+			if (option.length == 0)
+				continue;
+
+			if (option.startsWith(':'))
+				option = option.substr(1);
+
+			if (option.startsWith('--'))
+				option = option.substr(2);
+
+			final separator:Int = option.indexOf('=');
+			final name:String = (separator >= 0 ? option.substring(0, separator) : option).toLowerCase();
+			final value:Null<String> = separator >= 0 ? option.substring(separator + 1) : null;
+
+			switch (name)
+			{
+				case 'input-repeat':
+					final repeat:Null<Int> = value != null ? Std.parseInt(value) : null;
+
+					if (repeat != null)
+						inputRepeat = repeat < 0 ? 0 : repeat;
+
+				case 'start-time':
+					final time:Float = value != null ? Std.parseFloat(value) : Math.NaN;
+
+					if (Math.isFinite(time) && time >= 0)
+						startTime = time;
+
+				case 'stop-time':
+					final time:Float = value != null ? Std.parseFloat(value) : Math.NaN;
+
+					if (Math.isFinite(time) && time > 0)
+						stopTime = time;
+
+				case 'rate':
+					final rate:Float = value != null ? Std.parseFloat(value) : Math.NaN;
+
+					if (Math.isFinite(rate) && rate > 0)
+						videoElement.playbackRate = rate;
+
+				case 'no-audio' | 'mute':
+					videoElement.muted = value == null || value != '0' && value != 'false';
+
+				case 'audio' | 'no-mute':
+					videoElement.muted = value == null ? false : value == '0' || value == 'false';
+
+				default:
+			}
+		}
+
+		inputRepeatRemaining = inputRepeat;
+	}
+
+	@:noCompletion
 	private function loadInternal(location:Location, ?options:Array<String>):Bool
 	{
 		if (location != null)
@@ -449,17 +545,17 @@ class HTML5Video
 				final path:String = cast(location, String);
 
 				if (path.length > 0)
-					return startSource(path, false);
+					return startSource(path, false, options);
 			}
 			else if ((location is Bytes))
-				return loadBytes(cast(location, Bytes), 'video/mp4');
+				return loadBytes(cast(location, Bytes), 'video/mp4', options);
 		}
 
 		return false;
 	}
 
 	@:noCompletion
-	private function loadBytes(bytes:Bytes, type:String):Bool
+	private function loadBytes(bytes:Bytes, type:String, ?options:Array<String>):Bool
 	{
 		if (bytes == null || bytes.length == 0)
 			return false;
@@ -468,13 +564,15 @@ class HTML5Video
 
 		final url:String = js.Syntax.code('URL.createObjectURL({0})', blob);
 
-		return startSource(url, true);
+		return startSource(url, true, options);
 	}
 
 	@:noCompletion
-	private function startSource(value:String, ownsUrl:Bool):Bool
+	private function startSource(value:String, ownsUrl:Bool, ?options:Array<String>):Bool
 	{
 		releaseSource();
+
+		parseOptions(options == null ? [] : options);
 
 		source = value;
 		ownedObjectUrl = ownsUrl ? value : null;
@@ -586,6 +684,9 @@ class HTML5Video
 
 		setupFrameBuffer(videoElement.videoWidth, videoElement.videoHeight);
 
+		if (startTime > 0)
+			videoElement.currentTime = startTime;
+
 		updateDuration();
 	}
 
@@ -624,6 +725,7 @@ class HTML5Video
 			return;
 
 		stoppedByUser = false;
+		stopTimeReached = false;
 		endEventSent = false;
 		stoppedEventSent = false;
 		video.onPlaying.dispatch();
@@ -632,7 +734,7 @@ class HTML5Video
 	@:noCompletion
 	private function onPausedEvent(_):Void
 	{
-		if (videoElement == null || videoElement.ended || stoppedByUser || videoElement.readyState == 0)
+		if (videoElement == null || videoElement.ended || stoppedByUser || stopTimeReached || videoElement.readyState == 0)
 			return;
 
 		video.onPaused.dispatch();
@@ -649,6 +751,16 @@ class HTML5Video
 			endEventSent = true;
 
 			video.onEndReached.dispatch();
+		}
+
+		if (!stoppedByUser && inputRepeatRemaining != 0)
+		{
+			if (inputRepeatRemaining > 0)
+				inputRepeatRemaining--;
+
+			videoElement.currentTime = startTime;
+			requestPlayback();
+			return;
 		}
 
 		dispatchStopped();
@@ -676,6 +788,13 @@ class HTML5Video
 		video.onTimeChanged.dispatch(getTime());
 
 		video.onPositionChanged.dispatch(getPosition());
+
+		if (stopTime > 0 && !stopTimeReached && videoElement.currentTime >= stopTime)
+		{
+			stopTimeReached = true;
+			videoElement.pause();
+			onEndedEvent(null);
+		}
 	}
 
 	@:noCompletion
