@@ -6,7 +6,7 @@
 
 ![](https://img.shields.io/github/repo-size/MAJigsaw77/hxvlc) ![](https://badgen.net/github/open-issues/MAJigsaw77/hxvlc) ![](https://badgen.net/badge/license/MIT/green)
 
-A Haxe/[OpenFL](https://www.openfl.org) library for **@:native** video playback using [libVLC](https://www.videolan.org/vlc/libvlc.html).
+A Haxe/[OpenFL](https://www.openfl.org) library for video playback, using [libVLC](https://www.videolan.org/vlc/libvlc.html) on native targets and the browser's built-in HTML5 video support on web.
 
 ### Supported Platforms
 
@@ -17,6 +17,15 @@ A Haxe/[OpenFL](https://www.openfl.org) library for **@:native** video playback 
 - **Linux**
 - **Android** (arm64, armv7a, x86, and x86_64 only)
 - **iOS** (arm64 and simulator only)
+- **Web** (HTML5)
+
+### HTML5 (Web)
+
+When targeting **HTML5**, **hxvlc** uses the browser's built-in `HTMLVideoElement` through OpenFL. The web backend supports the usual playback operations, including loading media, play/pause/stop, seeking, playback speed, and volume control.
+
+**This is not libVLC.** The HTML5 backend does not bundle, embed, or emulate libVLC. Video playback and codec support are handled by the browser, so supported formats depend on the browser and platform. Some libVLC-specific features are not available on HTML5.
+
+No VLC installation is required for HTML5 builds.
 
 ### Installation
 
@@ -32,14 +41,12 @@ To install **hxvlc**, follow these steps:
    ```
 3. **Project Configuration** (Add the following code to your **project.xml** file)
    ```xml
-   <section if="cpp">
-   	<haxelib name="hxvlc" if="desktop || mobile" />
-   </section>
+   <haxelib name="hxvlc" unless="hl || neko"/>
    ```
 
 ### Dependencies
 
-On ***Linux*** you need to install `vlc` from your distro's package manager.
+For ***native Linux builds***, you need to install `vlc` from your distro's package manager. HTML5 builds do not require libVLC.
 
 <details>
 <summary>Commands list</summary>
