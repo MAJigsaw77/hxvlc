@@ -11,8 +11,8 @@
 		"haxeflixel"
 	],
 	"description": "A Haxe/OpenFL library for @:native video playback using libVLC.",
-	"version": "2.3.5",
-	"releasenote": "Dont render and the video when its paused and fix a memory leak.",
+	"version": "2.4.0",
+	"releasenote": "Implement a HTML5 backend using VideoElement.",
 	"contributors": [
 		"MAJigsaw77"
 	],
