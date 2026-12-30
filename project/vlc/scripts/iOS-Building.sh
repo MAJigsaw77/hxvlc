@@ -139,6 +139,8 @@ compile_vlc()
 
 	cd build
 
+	export ac_cv_func_pipe2=no
+
 	../extras/package/apple/build.sh --arch=$ARCH --sdk=$SDK_PLATFORM --disable-debug
 
 	mkdir -p ../../build/${ARCH}_$SDK_PLATFORM/include/
@@ -176,8 +178,10 @@ cd ../../../
 # Get "vlc" source.
 download_vlc
 
-# Make the output directory
+# Build FFmpeg without common symbols.
+echo 'FFMPEGCONF += --extra-cflags="-fno-common"' >> vlc/contrib/src/ffmpeg/rules.mak
 
+# Make the output directory
 mkdir -p build/include
 mkdir -p build/lib
 
