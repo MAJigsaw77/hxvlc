@@ -11,8 +11,8 @@
 		"haxeflixel"
 	],
 	"description": "A Haxe/OpenFL library for @:native video playback using libVLC.",
-	"version": "2.4.0",
-	"releasenote": "Implement a HTML5 backend using VideoElement.",
+	"version": "2.4.1",
+	"releasenote": "Fix data alignment warning from Xcode on iOS.",
 	"contributors": [
 		"MAJigsaw77"
 	],
