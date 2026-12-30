@@ -102,12 +102,8 @@ rm -rf vlc
 # Get "vlc" source.
 buildsystem/get-vlc.sh --vlchash 3697ebcb2716cb4f9c7824b11ce33afefb0212ab
 
-# Make prebuilt contribs bars.
-export VLC_CONTRIB_SHA=$(cd vlc && extras/ci/get-contrib-sha.sh android-$SHORT_ARCH)
-export VLC_PREBUILT_CONTRIBS_URL=https://artifacts.videolan.org/vlc-3.0/android-$SHORT_ARCH/vlc-contrib-$TARGET_TUPLE-$VLC_CONTRIB_SHA.tar.bz2
-
-# Compile "libvlc".
-buildsystem/compile-libvlc.sh -a $SHORT_ARCH --no-jni --release --with-prebuilt-contribs
+# Compile "libvlc", building the contribs from source.
+buildsystem/compile-libvlc.sh -a $SHORT_ARCH --no-jni --release
 
 # Make the output directory
 mkdir -p ../build/include
